@@ -6,7 +6,7 @@ const redirects = require('./redirects');
 const getLastModifiedDate = require('./utils/getLastModifiedDate');
 
 // Resolved once at build time; the sitemap runs in a serverless function without git.
-const STATIC_PAGES = ['index', 'om', 'kontakt', 'projekt', 'blogg', 'integritetspolicy', 'cookie-policy', 'cookie-installningar'];
+const STATIC_PAGES = ['index', 'om', 'kontakt', 'projekt', 'integritetspolicy', 'cookie-policy', 'cookie-installningar'];
 const staticPagesLastmod = Object.fromEntries(
   STATIC_PAGES.map((page) => [`pages/${page}.js`, getLastModifiedDate(`pages/${page}.js`)])
 );

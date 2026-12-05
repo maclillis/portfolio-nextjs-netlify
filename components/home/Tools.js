@@ -1,5 +1,4 @@
 import styles from './Tools.module.scss'
-import { Button, Link } from '@heroui/react';
 import { PaintBrushIcon, Cog8ToothIcon, BuildingStorefrontIcon, ShoppingBagIcon } from '@heroicons/react/24/outline'
 
 export default function Tools() {
@@ -33,12 +32,6 @@ export default function Tools() {
                     </li>
 
                 </ul>
-
-                <div className="pt-5 flex justify-center">
-                    <Link href="/blogg/min-digitala-verktygslada">
-                        <Button className="button_base button_primary btn_internal py-2 px-4 w-full md:w-auto">Läs mer om mina verktyg</Button>
-                    </Link>
-                </div>
             </div>
         </section>
     )

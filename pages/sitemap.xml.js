@@ -9,7 +9,6 @@ const staticPages = [
     { url: 'om', file: 'pages/om.js', changefreq: 'yearly', priority: '0.8' },
     { url: 'kontakt', file: 'pages/kontakt.js', changefreq: 'yearly', priority: '0.8' },
     { url: 'projekt', file: 'pages/projekt.js', changefreq: 'yearly', priority: '0.7' },
-    { url: 'blogg', file: 'pages/blogg.js', changefreq: 'monthly', priority: '0.7' },
     { url: 'integritetspolicy', file: 'pages/integritetspolicy.js', changefreq: 'yearly', priority: '0.7' },
     { url: 'cookie-policy', file: 'pages/cookie-policy.js', changefreq: 'yearly', priority: '0.7' },
     { url: 'cookie-installningar', file: 'pages/cookie-installningar.js', changefreq: 'yearly', priority: '0.7' },
@@ -27,41 +26,27 @@ export async function getServerSideProps({ res }) {
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
-  // Fetch posts, pages, and media data from Sanity
+  // Fetch projects from Sanity
   const query = groq`{
-    "blogPosts": *[_type == "blog"]{
-      "url": slug.current,
-      "lastmod": _updatedAt,
-      "image": featured.asset->url,
-      _type
-    },
     "workPosts": *[_type == "work"]{
       "url": slug.current,
       "lastmod": _updatedAt,
       "image": featured.asset->url,
       _type
-    },
-    "tagPages": *[_type == "tag"]{
-        "url": slug.current,
-        "lastmod": _updatedAt
     }
   }`;
 
-  const { workPosts, blogPosts, tagPages } = await client.fetch(query);
+  const { workPosts } = await client.fetch(query);
 
   // Function to generate a URL entry in the sitemap
   const generateUrlEntry = (url, type, lastmod, changefreq, priority, image) => {
 
     let fullUrl;
 
-    if (type === "blog") {
-      fullUrl = `blogg/${url}`;
-    } else if (type === "work") {
+    if (type === "work") {
       fullUrl = `projekt/${url}`;
-    } else if (type === "tag") {
-        fullUrl = `blogg/taggar/${url}`;
-      } else {
-        fullUrl = `${url}`;
+    } else {
+      fullUrl = `${url}`;
     }
 
     return `
@@ -85,8 +70,6 @@ export async function getServerSideProps({ res }) {
             xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
       ${staticPages.map(page => generateUrlEntry(page.url, 'static', page.lastmod, page.changefreq, page.priority)).join("")}
       ${workPosts.filter(workPost => workPost.url).map(workPost => generateUrlEntry(workPost.url, workPost._type, workPost.lastmod, "monthly", "0.7", workPost.image)).join("")}
-      ${blogPosts.filter(blogPost => blogPost.url).map(blogPost => generateUrlEntry(blogPost.url, blogPost._type, blogPost.lastmod, "weekly", "0.8", blogPost.image)).join("")}
-      ${tagPages.filter(tagPage => tagPage.url).map(tagPage => generateUrlEntry(tagPage.url, "tag", tagPage.lastmod, "weekly", "0.5")).join("")}
     </urlset>
   `.trim();
 

@@ -8,7 +8,6 @@ import CollaborateLoader from '@components/home/loaders/CollaborateLoader';
 import ToolsLoader from '@components/home/loaders/ToolsLoader';
 import WebKpisLoader from '@components/home/loaders/WebKpisLoader';
 import ProjectsLoader from '@components/home/loaders/ProjectsLoader';
-import BlogLoader from '@components/home/loaders/BlogLoader';
 
 const LazyTools = dynamic(() => import('@components/home/Tools'), {loading: () => <ToolsLoader />});
 const LazyProjects = dynamic(() => import('@components/home/ProjectSpotlight'), {loading: () => <ProjectsLoader />,});
@@ -16,18 +15,9 @@ const LazyGithub = dynamic(() => import('@components/home/GithubActivity'));
 const LazyWebkpis = dynamic(() => import('@components/home/WebKpis'), {loading: () => <WebKpisLoader />});
 const LazyCollaborate = dynamic(() => import('@components/home/Collaborate'), {loading: () => <CollaborateLoader />});
 const LazyContact = dynamic(() => import('@components/home/Contact'));
-const LazyBlog = dynamic(() => import('@components/home/LatestBlog'), {loading: () => <BlogLoader />});
 const LazyFooter = dynamic(() => import('@components/footer/Footer'));
 
 export async function getServerSideProps() {
-  const blogQuery = `*[_type == "blog"] | order(_createdAt desc)[0...3]{
-    _id,
-    title,
-    slug,
-    publishedAt,
-    exerpt
-  }`;
-
   const workQuery = `*[_type == "work"] | order(_createdAt desc)[0...3]{
     _id,
     title,
@@ -42,21 +32,17 @@ export async function getServerSideProps() {
     },
   }`;
 
-  const [blogPosts, workPosts] = await Promise.all([
-    fetchSanity(blogQuery),
-    fetchSanity(workQuery),
-  ]);
+  const workPosts = await fetchSanity(workQuery);
 
   return {
     props: {
-      blogPosts,
       workPosts
     },
   };
 }
 
 
-export default function Home({blogPosts, workPosts}) {
+export default function Home({workPosts}) {
   const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
 
   const structuredData = {
@@ -106,8 +92,6 @@ export default function Home({blogPosts, workPosts}) {
         <LazyProjects workPosts={workPosts} />
 
         <LazyGithub />
-
-        <LazyBlog blogPosts={blogPosts} />
 
         <LazyWebkpis />
 

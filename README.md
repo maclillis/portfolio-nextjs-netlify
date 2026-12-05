@@ -1,7 +1,7 @@
 # Marcus Liljehammar's Portfolio Web
 ![Portfolio Website Preview](https://marcusliljehammar.se/_next/image?url=https%3A%2F%2Fcdn.sanity.io%2Fimages%2Ff8yoduqd%2Fproduction%2Fc135892054f69a58d3eaa66c374cd8b4333e03bc-1200x500.webp&w=1920&q=50)
 
-A sleek and modern personal portfolio website built with [Next.js](https://nextjs.org/), showcasing projects, skills, contact information and an up to date blog about all tech, web and... stuff. Bundled, pushed and depoloyed on [Netlify](https:netlify.com)
+A sleek and modern personal portfolio website built with [Next.js](https://nextjs.org/), showcasing projects, skills and contact information. Bundled, pushed and depoloyed on [Netlify](https:netlify.com)
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/46648482-644c-4c80-bafb-872057e51b6b/deploy-status)](https://app.netlify.com/sites/next-dev-starter/deploys)
 

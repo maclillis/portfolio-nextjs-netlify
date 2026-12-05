@@ -33,7 +33,6 @@ export default function Header() {
   const navItems = [
     { label: 'Hem', path: '/' },
     { label: 'Om', path: '/om' },
-    { label: 'Blogg', path: '/blogg' },
     { label: 'Projekt', path: '/projekt' },
     { label: 'Kontakt', path: '/kontakt' },
   ];
