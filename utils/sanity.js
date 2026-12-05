@@ -7,8 +7,9 @@ export const client = createClient({
   dataset: process.env.SANITY_STUDIO_DATASET || 'production', // Ensure this environment variable is set correctly
   useCdn: true, // `false` if you want to ensure fresh data
   apiVersion: '2023-01-01', // Use a date string in the format YYYY-MM-DD
-  token: process.env.SANITY_API_TOKEN, // use the production token
-  perspective: 'published', // a token would otherwise also return draft documents
+  // No token: the dataset is public and the site only reads published content.
+  // A token here would give every server request write access it never needs.
+  perspective: 'published',
 });
 
 const builder = imageUrlBuilder(client);

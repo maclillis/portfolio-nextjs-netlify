@@ -11,6 +11,7 @@ import { client } from '../sanity/lib/client';
 
 import loader from '../public/assets/images/loader_infinity.svg';
 import Truncate from '../components/utils/TruncateText';
+import { safeUrl } from '../utils/safeUrl';
 import styles from './projekt.module.scss';
 
 const baseQuery = `*[_type == "work"] | order(_createdAt desc) {
@@ -124,11 +125,11 @@ export default function Work({initialPosts, total, baseQuery}) {
 
                         <Link href={`/projekt/${workPost.slug.current}`} className="link_button pt-6 px-0 w-full">Gå till projektet</Link>
 
-                        { workPost.links?.github &&
-                            <Link onClick={handlers.github_button} href={workPost.links.github} className="link_github pt-2 px-0 w-full" target="_blank" rel="noopener noreferrer">Gå till repot på Github</Link>
+                        { safeUrl(workPost.links?.github) &&
+                            <Link onClick={handlers.github_button} href={safeUrl(workPost.links.github)} className="link_github pt-2 px-0 w-full" target="_blank" rel="noopener noreferrer">Gå till repot på Github</Link>
                         }
-                        { workPost.links?.figma &&
-                            <Link onClick={handlers.figma_button} href={workPost.links.figma} className="link_figma pt-2 px-0 w-full" target="_blank" rel="noopener noreferrer">Se designen i Figma</Link>
+                        { safeUrl(workPost.links?.figma) &&
+                            <Link onClick={handlers.figma_button} href={safeUrl(workPost.links.figma)} className="link_figma pt-2 px-0 w-full" target="_blank" rel="noopener noreferrer">Se designen i Figma</Link>
                         }
                         <Divider />
                 </article>

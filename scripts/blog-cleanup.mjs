@@ -4,8 +4,9 @@
 //   node scripts/blog-cleanup.mjs backup   -> writes exports/blog-backup-<date>/
 //   node scripts/blog-cleanup.mjs delete   -> deletes the documents and images
 //
-// Reads NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET and SANITY_API_TOKEN
-// (needs write access) from .env.local.
+// Reads NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET and SANITY_API_TOKEN from
+// .env.local. The site itself no longer uses a token: for this script, create a temporary
+// Editor token in sanity.io/manage, put it in .env.local, and revoke it when done.
 import { createClient } from '@sanity/client';
 import fs from 'node:fs';
 import path from 'node:path';

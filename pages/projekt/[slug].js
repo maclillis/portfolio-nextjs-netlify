@@ -8,6 +8,7 @@ import { PortableText } from '@portabletext/react';
 
 import useGTMClickHandlers from '../../hooks/useGTMClickHandler';
 
+import { safeUrl } from '../../utils/safeUrl';
 import styles from './[slug].module.scss';
 
 export async function getServerSideProps({ params }) {
@@ -136,11 +137,11 @@ export default function WorkSingle({workPost}) {
                     <PortableText value={workPost.body}  />
                 </div>
 
-                { workPost.links?.github &&
-                    <Link onClick={handlers.github_button} href={workPost.links.github} className="link_github pt-4 px-0 w-full">Gå till repot på Github</Link>
+                { safeUrl(workPost.links?.github) &&
+                    <Link onClick={handlers.github_button} href={safeUrl(workPost.links.github)} className="link_github pt-4 px-0 w-full">Gå till repot på Github</Link>
                 }
-                { workPost.links?.figma &&
-                    <Link onClick={handlers.figma_button} href={workPost.links.figma} className="link_figma pt-2 px-0 w-full text-base">Se designen i Figma</Link>
+                { safeUrl(workPost.links?.figma) &&
+                    <Link onClick={handlers.figma_button} href={safeUrl(workPost.links.figma)} className="link_figma pt-2 px-0 w-full text-base">Se designen i Figma</Link>
                 }
             </section>
         </main>

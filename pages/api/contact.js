@@ -1,5 +1,22 @@
 import nodemailer from 'nodemailer';
 
+export const config = {
+  api: {
+    bodyParser: { sizeLimit: '20kb' },
+  },
+};
+
+const SITE_HOST = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_BASE_URL).hostname;
+  } catch {
+    return null;
+  }
+})();
+
+// reCAPTCHA reports the hostname the token was issued on; only accept our own.
+const ALLOWED_HOSTNAMES = new Set([SITE_HOST, 'localhost'].filter(Boolean));
+
 const escapeHtml = (value = '') =>
   String(value)
     .replace(/&/g, '&amp;')
@@ -7,6 +24,35 @@ const escapeHtml = (value = '') =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+
+// Visitor text going to Slack: neutralise mentions (<!channel>, <@user>), link markup and
+// @here/@channel, and cap the length.
+const slackSafe = (value = '', max = 3000) =>
+  String(value)
+    .slice(0, max)
+    .replace(/[<>]/g, '')
+    .replace(/@(channel|here|everyone)/gi, '$1');
+
+// Best-effort, per-instance rate limit. Serverless instances are short-lived, so this only
+// slows down bursts; a Netlify rate limiting rule on /api/* is the real limit.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS = 5;
+const hits = new Map();
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter((time) => now - time < WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > MAX_REQUESTS;
+}
+
+const clientIp = (req) =>
+  req.headers['x-nf-client-connection-ip'] ||
+  String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+  req.socket?.remoteAddress ||
+  'unknown';
 
 // Slack notifications are best effort: a failing webhook must never stop the mail or crash the handler.
 async function notifySlack(text) {
@@ -27,6 +73,25 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', ['POST']);
     return res.status(405).json({ error: 'Method Not Allowed' });
+  }
+
+  // Browsers always send Origin on a cross-origin or same-origin POST from fetch().
+  const origin = req.headers.origin;
+  if (origin) {
+    let originHost = null;
+    try {
+      originHost = new URL(origin).hostname;
+    } catch {
+      // fall through
+    }
+    if (!ALLOWED_HOSTNAMES.has(originHost)) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
+  }
+
+  if (isRateLimited(clientIp(req))) {
+    res.setHeader('Retry-After', String(WINDOW_MS / 1000));
+    return res.status(429).json({ error: 'För många försök. Vänta en stund och försök igen.' });
   }
 
   const { name, email, message, subject, honeypot, recaptchaToken } = req.body || {};
@@ -54,7 +119,7 @@ export default async function handler(req, res) {
       },
       body: new URLSearchParams({
         secret: process.env.RECAPTCHA_SECRET_KEY || '',
-        response: recaptchaToken || '',
+        response: typeof recaptchaToken === 'string' ? recaptchaToken : '',
       }),
     });
     recaptchaResult = await recaptchaResponse.json();
@@ -62,8 +127,15 @@ export default async function handler(req, res) {
     console.error('reCAPTCHA verification failed:', error);
   }
 
-  if (!recaptchaResult.success || recaptchaResult.score < 0.5) {
-    await notifySlack(`:x: *reCAPTCHa-validation failed* :rotating_light:\n\n\n*Namn:* ${name}\n*Email:* ${email}\n*Meddelande:*\n\n${message}`);
+  const recaptchaOk =
+    recaptchaResult.success === true &&
+    recaptchaResult.score >= 0.5 &&
+    recaptchaResult.action === 'submit' &&
+    ALLOWED_HOSTNAMES.has(recaptchaResult.hostname);
+
+  if (!recaptchaOk) {
+    // Deliberately no visitor text here: this branch is reachable without passing the captcha.
+    await notifySlack(`:x: *reCAPTCHA-validation failed* (score: ${Number(recaptchaResult.score) || 0}, action: ${slackSafe(recaptchaResult.action || '-', 40)}, host: ${slackSafe(recaptchaResult.hostname || '-', 100)})`);
     return res.status(400).json({ error: 'Valideringen misslyckades. Försök igen.' });
   }
 
@@ -88,7 +160,7 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error('Sending contact mail failed:', error);
-    await notifySlack(`:x: *Message was not sent!* :warning:\n\n*Error:* ${error.message}\n\n*Namn:* ${name}\n*Email:* ${email}\n*Meddelande:*\n\n${message}`);
+    await notifySlack(`:x: *Message was not sent!* :warning:\n\n*Error:* ${slackSafe(error.message, 500)}\n\n*Namn:* ${slackSafe(name, 200)}\n*Email:* ${slackSafe(email, 320)}\n*Meddelande:*\n\n${slackSafe(message)}`);
     return res.status(500).json({ error: 'Det gick inte att skicka meddelandet. Försök igen senare.' });
   }
 

@@ -30,7 +30,7 @@ export default function GithubActivity() {
                 <p className="section_description md:w-3/5">Jobbet är inte det ända jag &quot;pushar&quot; för, om du förstår vad jag menar. Här nedan visar jag min commit-historik på GitHub – liten men naggande god.</p>
 
                 <article className="github_calendar_wrap m-auto flex justify-center py-4 lg:py-12">
-                    <img ref={imgRef} className="w-full lg:max-w-3xl" data-src="https://ghchart.rshah.org/CBA6DD/maclillis" alt="Marcus Liljehammar's Github commits under hela året" width="800" height="300" />
+                    <img ref={imgRef} className="w-full lg:max-w-3xl" data-src="/api/github-chart" alt="Marcus Liljehammar's Github commits under hela året" width="800" height="300" />
                 </article>
 
                 <div className="pt-5 flex justify-center">

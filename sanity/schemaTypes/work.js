@@ -54,12 +54,14 @@ const work = {
         {
           name: 'github',
           title: 'Github',
-          type: 'string',
+          type: 'url',
+          validation: (Rule) => Rule.uri({ scheme: ['https'] }),
         },
         {
           name: 'figma',
           title: 'Figma',
-          type: 'string',
+          type: 'url',
+          validation: (Rule) => Rule.uri({ scheme: ['https'] }),
         }
       ]
     },
