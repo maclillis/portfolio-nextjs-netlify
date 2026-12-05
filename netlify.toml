@@ -14,3 +14,26 @@
   for = "/*.html"
   [headers.values]
     Cache-Control = "max-age=0, must-revalidate, no-cache, no-store"
+# Rate limits (Netlify's code-based rules; the Free plan allows two per project).
+# Each rule rewrites the path to itself, so only the limit is added. The first match wins,
+# so the stricter contact rule must stay above the catch-all. Limited requests get HTTP 429.
+[[redirects]]
+  from = "/api/contact"
+  to = "/api/contact"
+  status = 200
+
+  [redirects.rate_limit]
+  # The form sends one request per message; 5 per IP and minute leaves room for retries.
+  window_limit = 5
+  window_size = 60
+  aggregate_by = ["ip", "domain"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/api/:splat"
+  status = 200
+
+  [redirects.rate_limit]
+  window_limit = 30
+  window_size = 60
+  aggregate_by = ["ip", "domain"]
