@@ -1,4 +1,3 @@
-import { groq } from "next-sanity";
 import { client } from '../sanity/lib/client';
 
 // Last-modified dates come from git at build time (see next.config.js).
@@ -27,7 +26,8 @@ export async function getServerSideProps({ res }) {
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL;
 
   // Fetch projects from Sanity
-  const query = groq`{
+  // Plain template literal: the groq tag from next-sanity only added editor highlighting.
+  const query = `{
     "workPosts": *[_type == "work"]{
       "url": slug.current,
       "lastmod": _updatedAt,

@@ -4,6 +4,5 @@
 
 User-agent: *
 Disallow: /api/
-Disallow: /studio/
 
 Sitemap: https://marcusliljehammar.se/sitemap.xml

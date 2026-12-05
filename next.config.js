@@ -63,19 +63,14 @@ const nextConfig = {
     return [
       {
         source: '/(.*)',
-        headers: securityHeaders,
-      },
-      {
-        // The Studio loads from Sanity's own hosts, so it gets no CSP of ours (yet).
-        source: '/((?!studio).*)',
         headers: [
+          ...securityHeaders,
           { key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy },
-          // Not on /studio: Sanity's login may rely on popups.
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
         ],
       },
       {
-        source: '/(api|studio)/:path*',
+        source: '/api/:path*',
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
     ];

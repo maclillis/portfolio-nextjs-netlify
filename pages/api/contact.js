@@ -166,8 +166,8 @@ export default async function handler(req, res) {
       to: process.env.CONTACT_TO_EMAIL,
       reply_to: email,
       subject: `Nytt meddelande från ${name}${subject ? ` - ${subject}` : ''}`.replace(/[\r\n]+/g, ' '),
-      text: `Namn: ${name}\nE-post: ${email}\nÄrende: ${subject || '-'}\n\nMeddelande:\n${message}\n`,
-      html: `<p><strong>Namn:</strong> ${escapeHtml(name)}<br><strong>E-post:</strong> ${escapeHtml(email)}<br><strong>Ärende:</strong> ${escapeHtml(subject || '-')}</p><p><strong>Meddelande:</strong><br>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
+      text: `Namn: ${name}\nE-post: ${email}\nÄrende: ${subject || '-'}\n\nMeddelande:\n\n${message}\n`,
+      html: `<p><strong>Namn:</strong> ${escapeHtml(name)}<br><strong>E-post:</strong> ${escapeHtml(email)}<br><strong>Ärende:</strong> ${escapeHtml(subject || '-')}</p><p><strong>Meddelande:</strong></p><p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>`,
     });
   } catch (error) {
     console.error('Sending contact mail failed:', error);
