@@ -2,11 +2,9 @@ import React from "react";
 import Header from '@components/header/Header';
 import Head from 'next/head'
 import Footer from '@components/footer/Footer';
-import {Breadcrumbs, BreadcrumbItem, Link} from "@nextui-org/react";
+import {Breadcrumbs, BreadcrumbItem, Link} from "@heroui/react";
 
 export default function Page404() {
-
-    const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
 
     const structuredData = {
         "@context": "https://schema.org",
@@ -19,7 +17,6 @@ export default function Page404() {
         <div className="container m-auto h-full">
             <Head>
                 <title>404 - Sidan hittades inte | Marcus Liljehammar - Webbutvecklare & UX/UI Designer</title>
-                <link rel="canonical" href={`${baseURL}/404`} />
                 <meta name="description" content="Sidan du sökte hittades inte. Antingen finns sidan inte eller så har den flyttats." />
                 <meta name="robots" content="noindex, follow" />
                 <script type="application/ld+json">

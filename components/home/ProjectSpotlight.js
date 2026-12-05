@@ -1,8 +1,7 @@
 import Image from 'next/image';
 import styles from './ProjectSpotlight.module.scss'
 import Truncate from 'components/utils/TruncateText';
-import { Button, Link, Card, CardHeader, CardBody, CardFooter } from '@nextui-org/react';
-import { PortableText } from 'next-sanity';
+import { Button, Link, Card, CardHeader, CardBody, CardFooter } from '@heroui/react';
 
 export default function ProjectSpotlight({ workPosts }) {
     return( 
@@ -16,9 +15,11 @@ export default function ProjectSpotlight({ workPosts }) {
                     <Link key={workPost._id} href={`/projekt/${workPost.slug.current}`} isBlock={false}>
                         <Card shadow="none" isPressable isHoverable className={"project_card flex flex-col m-auto md:m-0"}>
                             
+                            {workPost.featured?.asset?.url && (
                             <CardHeader className={`${styles.featured_thumbnail} w-full m-auto`}>
-                                <Image src={workPost.featured.asset.url} className={styles.spotlight_feat_image} alt={workPost.featured.alt} width={330} height={138} sizes="(max-width: 768px) 330px, (max-width: 1024px) 285px, 285px" />
+                                <Image src={workPost.featured.asset.url} className={styles.spotlight_feat_image} alt={workPost.featured.alt || workPost.title} width={330} height={138} sizes="(max-width: 768px) 330px, (max-width: 1024px) 285px, 285px" />
                             </CardHeader>
+                            )}
 
                             <CardBody className="card_body">
                                 <h3 className="py-2"><Truncate text={workPost.title} maxLength={130} lines={3} /></h3>

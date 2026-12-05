@@ -16,7 +16,7 @@ A sleek and modern personal portfolio website built with [Next.js](https://nextj
 
 - **Framework:** [Next.js](https://nextjs.org/)
 - **CMS:** [Sanity](https://sanity.io/)
-- **Components:** [NextUI](https://nextui.org/)
+- **Components:** [HeroUI](https://www.heroui.com/)
 - **Styling:** [Tailwind CSS](https://tailwindcss.com/)
 - **Icons:** [Heroicons](https://heroicons.com/)
 - **Hosting:** [Netlify](https://www.netlify.com/)

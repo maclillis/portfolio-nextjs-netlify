@@ -1,13 +1,14 @@
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
+// Runs at build time (from next.config.js). Serverless functions have no git checkout,
+// so calling git at request time only produced errors and empty <lastmod> values.
 const getLastModifiedDate = (filePath) => {
   try {
-    // Git command to get the last commit date for a specific file
-    const gitCommand = `git log -1 --format=%cI -- ${filePath}`;
-    const lastModifiedDate = execSync(gitCommand).toString().trim();
-    return lastModifiedDate;
+    const lastModifiedDate = execFileSync('git', ['log', '-1', '--format=%cI', '--', filePath], {
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).toString().trim();
+    return lastModifiedDate || null;
   } catch (error) {
-    console.error(`Error fetching last modified date for ${filePath}:`, error);
     return null;
   }
 };

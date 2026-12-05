@@ -3,7 +3,7 @@ import Head from 'next/head'
 import Footer from '@components/footer/Footer';
 import React from 'react';
 import Image from 'next/image';
-import {Breadcrumbs, BreadcrumbItem, Link, Divider} from "@nextui-org/react";
+import {Breadcrumbs, BreadcrumbItem, Link, Divider} from "@heroui/react";
 import { useLazyLoadPosts } from '../hooks/LazyLoadPosts';
 import { client } from '../sanity/lib/client';
 import { formatPublishedAt } from '../utils/formatDate';
@@ -38,9 +38,10 @@ const baseQuery = `*[_type == "blog"] | order(_createdAt desc) {
 
 
 export async function getServerSideProps() {
-    const initialPosts = await client.fetch(`${baseQuery} [0...3]`);
-    const totalQuery = `count(*[_type == "blog"])`;
-    const total = await client.fetch(totalQuery);
+    const [initialPosts, total] = await Promise.all([
+      client.fetch(`${baseQuery} [0...3]`),
+      client.fetch(`count(*[_type == "blog"])`),
+    ]);
   
     return {
       props: {
@@ -63,10 +64,10 @@ export default function Blog({initialPosts, total, baseQuery}) {
         "blogPosts": posts.map((blogPost) => ({
           "@type": "BlogPosting",
           "headline": blogPost.title,
-          "url": `${baseURL}/blogg/`,
-          "image": blogPost.featured ? blogPost.featured.asset.url : "",
-          "description": blogPost.excerpt,
-          "datePublished": blogPost._createdAt,
+          "url": `${baseURL}/blogg/${blogPost.slug?.current}`,
+          "image": blogPost.featured?.asset?.url || "",
+          "description": blogPost.exerpt,
+          "datePublished": blogPost.publishedAt || blogPost._createdAt,
           "author": {
             "@type": "Person",
             "name": blogPost.authorName
@@ -102,9 +103,9 @@ export default function Blog({initialPosts, total, baseQuery}) {
                 {posts.map((blogPost, index) => (
                     <article key={blogPost._id} ref={index === posts.length - 1 ? lastPostRef : null} className="pt-7">
                         
-                        {blogPost.featured &&
+                        {blogPost.featured?.asset?.url &&
                             <Link href={`/blogg/${blogPost.slug.current}`}>
-                                <Image src={blogPost.featured.asset.url} width={312} height={133} quality={50} lt={blogPost.featured.alt} className={`${styles.blog_feat_image} my-5 w-full`} priority />
+                                <Image src={blogPost.featured.asset.url} width={312} height={133} quality={50} alt={blogPost.featured.alt || blogPost.title} className={`${styles.blog_feat_image} my-5 w-full`} priority={index < 3} />
                             </Link>
                         }
 
@@ -136,7 +137,7 @@ export default function Blog({initialPosts, total, baseQuery}) {
                         <Divider />
                     </article>
                 ))}
-                {loading && <Image src={loader} width="90" height="90" className="flex justify-center m-auto" />}
+                {loading && <Image src={loader} alt="Laddar fler inlägg" width="90" height="90" className="flex justify-center m-auto" />}
             </section>
         </main>
         <Footer />

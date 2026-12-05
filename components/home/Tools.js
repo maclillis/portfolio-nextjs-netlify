@@ -1,5 +1,5 @@
 import styles from './Tools.module.scss'
-import { Button, Link } from '@nextui-org/react';
+import { Button, Link } from '@heroui/react';
 import { PaintBrushIcon, Cog8ToothIcon, BuildingStorefrontIcon, ShoppingBagIcon } from '@heroicons/react/24/outline'
 
 export default function Tools() {

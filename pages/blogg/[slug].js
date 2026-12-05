@@ -2,7 +2,7 @@ import Header from '@components/header/Header';
 import Head from 'next/head'
 import Footer from '@components/footer/Footer';
 import Image from 'next/image';
-import {Breadcrumbs, BreadcrumbItem, Link, Avatar} from "@nextui-org/react";
+import {Breadcrumbs, BreadcrumbItem, Link, Avatar} from "@heroui/react";
 import { fetchSanity } from '../../utils/fetchSanity';
 import { formatPublishedAt } from '../../utils/formatDate';
 import { PortableText } from '@portabletext/react';
@@ -16,7 +16,7 @@ export async function getServerSideProps({ params }) {
       slug,
       body,
       publishedAt,
-      modifiedAt,
+      "modifiedAt": coalesce(modifiedAt, _updatedAt),
       exerpt,
       summary,
       tags[]->{
@@ -38,6 +38,11 @@ export async function getServerSideProps({ params }) {
 
     const { slug } = params;
     const blogPost = await fetchSanity(blogQuery, { slug });
+
+    // Unknown slug: show the 404 page instead of crashing with a 500.
+    if (!blogPost) {
+      return { notFound: true };
+    }
   
     return {
       props: {
@@ -54,11 +59,11 @@ export default function BlogSingle({blogPost}) {
         "@context": "https://schema.org",
         "@type": "BlogPosting",
         "headline": blogPost.title,
-        "image": blogPost.featured.asset.url,
+        "image": blogPost.featured?.asset?.url,
         "author": {
           "@type": "Person",
           "name": blogPost.authorName,
-          "image": blogPost.authorImage,
+          "image": blogPost.author?.imageUrl,
         },
         "datePublished": blogPost.publishedAt,
         "dateModified": blogPost.modifiedAt || blogPost.publishedAt, 
@@ -78,10 +83,11 @@ export default function BlogSingle({blogPost}) {
             <meta property="og:type" content="article" />
             <meta property="og:title" content={blogPost.title} />
             <meta property="og:description" content={blogPost.exerpt} />
-            <meta property="og:image" content={blogPost.featured.asset.url} />
+            {blogPost.featured?.asset?.url && <meta property="og:image" content={blogPost.featured.asset.url} />}
             <meta property="og:url" content={`${baseURL}/blogg/${blogPost.slug.current}`} />
             <meta property="article:author" content="Marcus Liljehammar" />
             <meta property="article:published_time" content={blogPost.publishedAt} />
+            <meta property="article:modified_time" content={blogPost.modifiedAt || blogPost.publishedAt} />
             <script type="application/ld+json">
                 {JSON.stringify(structuredData)}
             </script>
@@ -142,7 +148,7 @@ export default function BlogSingle({blogPost}) {
                 </div>
 
                 <div className={`${styles.author_box} flex flex-row pt-8 pb-12 items-center`}>
-                    <Avatar isBordered color="secondary" src={blogPost.author.imageUrl} size="lg" alt="Author Image" />
+                    <Avatar isBordered color="secondary" src={blogPost.author?.imageUrl} size="lg" alt="Author Image" />
                     <div className="ml-6">
                         <p className={styles.written_by}>Skriven av:</p>
                         <p className={styles.author_name}>{blogPost.authorName}</p>

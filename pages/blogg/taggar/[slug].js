@@ -3,10 +3,9 @@ import Head from 'next/head'
 import Footer from '@components/footer/Footer';
 import React from 'react';
 import Image from 'next/image';
-import { useInView } from 'react-intersection-observer';
-import {Breadcrumbs, BreadcrumbItem, Link, Divider} from "@nextui-org/react";
+import {Breadcrumbs, BreadcrumbItem, Link, Divider} from "@heroui/react";
 import { client } from '../../../sanity/lib/client';
-import { format } from 'date-fns';
+import { formatPublishedAt } from '../../../utils/formatDate';
 
 import Truncate from '../../../components/utils/TruncateText';
 import styles from './[slug].module.scss';
@@ -16,7 +15,7 @@ const tagQuery = `*[_type == "tag" && slug.current == $slug][0] {
     title,
     slug,
     description,
-    "posts": *[_type == "blog" && references(^._id)]{
+    "posts": *[_type == "blog" && references(^._id)] | order(publishedAt desc){
         title,
         slug,
         body,
@@ -53,7 +52,7 @@ const paths = tags
 
 return {
     paths,
-    fallback: true,
+    fallback: 'blocking', // new tags render on the server, unknown tags get a real 404 status
 }
 }
 
@@ -65,10 +64,13 @@ export async function getStaticProps({ params }) {
     if (!tag || !tag.title) {
         return {
         notFound: true,
+        revalidate: 600,
         }
     }
   
     return {
+      // Re-generate in the background so new posts show up without a redeploy.
+      revalidate: 600,
       props: {
         tag: {
           title: tag.title || 'Namnlös',
@@ -83,11 +85,6 @@ export async function getStaticProps({ params }) {
 
 export default function TagPage({ tag, posts }) {
 
-    const { ref, inView } = useInView({
-        triggerOnce: true, // Load the post only once when it enters the viewport
-        threshold: 0.1,    // Load when 10% of the element is visible
-      });
-
     const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
 
     if (!posts || !tag) {
@@ -97,7 +94,7 @@ export default function TagPage({ tag, posts }) {
     return (
     <div className="container m-auto pt-24 h-full">
         <Head>
-            <title>{`Inlägg taggade med: ${tag.title}| Marcus Liljehammar - Webbutvecklare & UX/UI Designer`}</title>
+            <title>{`Inlägg taggade med: ${tag.title} | Marcus Liljehammar - Webbutvecklare & UX/UI Designer`}</title>
             <link rel="canonical" href={`${baseURL}/blogg/taggar/${tag.slug}`} />
             <meta name="description" content={`Utforska alla mina inlägg under taggen "${tag.title}" här på min blogg.`} />
         </Head>
@@ -125,17 +122,15 @@ export default function TagPage({ tag, posts }) {
             </section>
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 md:gap-6">
                 {posts.map((blogPost) => (
-                    <article key={blogPost.slug.current} ref={ref} className="pt-7">
-                        {inView && (
-                        <>
-                        {blogPost.featured && (
+                    <article key={blogPost.slug.current} className="pt-7">
+                        {blogPost.featured?.asset?.url && (
                             <Link href={`/blogg/${blogPost.slug.current}`}>
                                 <Image
                                     src={blogPost.featured.asset.url}
                                     width={824}
                                     height={346}
                                     quality={50}
-                                    alt={blogPost.featured.alt}
+                                    alt={blogPost.featured.alt || blogPost.title}
                                     className={`${styles.post_feat_image} my-5 w-full`}
                                     priority
                             />
@@ -146,7 +141,7 @@ export default function TagPage({ tag, posts }) {
                             <h2 className="h-18 overflow-hidden"><Truncate text={blogPost.title} maxLength={50} lines={3} /></h2>
                         </Link>
 
-                        <p className="listing_blog_datestamp pt-4">{format(new Date(blogPost.publishedAt), 'd MMMM yyy, H:I')}</p>
+                        <p className="listing_blog_datestamp pt-4">{formatPublishedAt(blogPost.publishedAt)}</p>
                         <div className="listing_blog_excerpt py-6 h-30">
                            <Truncate text={blogPost.exerpt} maxLength={130} lines={6} />
                         </div>
@@ -166,8 +161,6 @@ export default function TagPage({ tag, posts }) {
                         <Link href={`/blogg/${blogPost.slug.current}`} className="link_button py-6 px-0 w-full">Läs hela inlägget</Link>
 
                         <Divider />
-                       </>
-                    )}
                     </article>
                 ))}
             </section>

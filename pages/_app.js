@@ -1,8 +1,7 @@
-import { NextUIProvider, Link } from '@nextui-org/react';
-import { useEffect, useState } from 'react';
+import { HeroUIProvider, Link } from '@heroui/react';
 import { useGoogleTagManager } from '../hooks/useGoogleTagManager';
 import CookieConsent from "react-cookie-consent";
-import { setCookieConsent, getCookieConsent } from '../hooks/cookieConsent';
+import { setCookieConsent, useCookieConsent } from '../hooks/cookieConsent';
 import UserActivityMonitor from '../utils/UserActivityMonitor'
 
 import Head from 'next/head';
@@ -10,17 +9,12 @@ import '@styles/globals.scss';
 
 function Application({ Component, pageProps }) {
 
-const [userHasConsented, setUserHasConsented] = useState(false);
-
-useEffect(() => {
-  setUserHasConsented(getCookieConsent());
-}, []);
+const userHasConsented = useCookieConsent();
 
 const { loadGoogleTagManager } = useGoogleTagManager();
 
   const handleAcceptCookies = () => {
     setCookieConsent(true);
-    setUserHasConsented(true);
 
     //Loads GTM from Hook.
     loadGoogleTagManager();
@@ -28,11 +22,10 @@ const { loadGoogleTagManager } = useGoogleTagManager();
 
   const handleDeclineCookies = () => {
     setCookieConsent(false);
-    setUserHasConsented(false);
   };
 
   return (
-  <NextUIProvider>
+  <HeroUIProvider>
     <Head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     </Head>
@@ -41,6 +34,8 @@ const { loadGoogleTagManager } = useGoogleTagManager();
         buttonText="Godkänn"
         declineButtonText="Avböj"
         enableDeclineButton
+        ariaAcceptLabel="Godkänn cookies"
+        ariaDeclineLabel="Avböj cookies"
         disableStyles={true}
         location={"none"}
         buttonClasses="button_base button_primary consent_button_yes"
@@ -86,7 +81,7 @@ const { loadGoogleTagManager } = useGoogleTagManager();
         </>
       )}
       <Component {...pageProps} />
-  </NextUIProvider>
+  </HeroUIProvider>
   );
 }
 

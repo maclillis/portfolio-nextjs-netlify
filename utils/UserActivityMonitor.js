@@ -85,7 +85,7 @@ function UserActivityMonitor() {
       setDeviceInfo(info);
       setLocationFetched(true); 
     });
-  })
+  }, []); // run once on mount; without the dependency array this refetched ipinfo on every render
     
     useEffect(() => {
       if (!locationFetched) return;
@@ -94,7 +94,7 @@ function UserActivityMonitor() {
         const lastActive = sessionStorage.getItem('lastActiveTime');
         const now = Date.now();
   
-        if (!lastActive || now - lastActive > 5 * 60 * 1000) { // 5 minutes
+        if (!lastActive || now - Number(lastActive) > 5 * 60 * 1000) { // 5 minutes
           notifySlack(`:bell: *Pling!* Someone is visiting the portfolio\n---\n${deviceInfo}`);
           sessionStorage.setItem('lastActiveTime', now);
         }

@@ -3,10 +3,10 @@ import Head from 'next/head'
 import Footer from '@components/footer/Footer';
 import ContactModule from '@components/modules/ContactModule';
 import useGTMClickHandlers from '../hooks/useGTMClickHandler';
-import {Button, Breadcrumbs, BreadcrumbItem, Link} from "@nextui-org/react";
+import {Button, Breadcrumbs, BreadcrumbItem, Link} from "@heroui/react";
 import styles from './kontakt.module.scss';
 
-export default function About() {
+export default function Contact() {
     const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
     const buttonNames = ['linkedin_button'];
     const handlers = useGTMClickHandlers(buttonNames);
@@ -43,10 +43,8 @@ export default function About() {
             </section>
 
             <div className="pt-2 w-full flex justify-center">
-                <Link className="linkedin_button" href="https://www.linkedin.com/in/marcusliljehammar" passHref>
-                <a target="_blank" el="noopener noreferrer">
+                <Link className="linkedin_button" href="https://www.linkedin.com/in/marcusliljehammar" target="_blank" rel="noopener noreferrer">
                     <Button onClick={handlers.linkedin_button} variant="bordered" className="linkedin_button button_base btn_external_white py-2 px-4 w-full  md:w-80">Gå till min LinkedIn</Button>
-                </a>
                 </Link>
             </div>
         </main>

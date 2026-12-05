@@ -1,5 +1,5 @@
 import styles from './Collaborate.module.scss'
-import { Link, Skeleton } from '@nextui-org/react';
+import { Link, Skeleton } from '@heroui/react';
 
 export default function Collaborate() {
     return(
@@ -11,7 +11,7 @@ export default function Collaborate() {
                 <div className="grid grid-cols-1 md:grid-cols-2 md:gap-8 md:pt-3 lg:px-5 lg:pt-8">
                     <div className="text-cols">
                         <p className={`${styles.collaborate_text}`}>Exempel på projekt skulle kunna vara: Portfolios, Webshoppar, Band-sidor (ja, dom behövs fortfarande), SaaS-startups, Magasin, förening/evenemang/klubbsidor eller bara en simpel blogg.</p>
-                        <p className={`${styles.collaborate_text}`}>Mitt motto är alltid: "Om det relevant för människor, har man redan kommit en bra bit". Det och en kombination av en hög användarvänlighets-princip brukar ofta vara en win för alla inblandade.</p>
+                        <p className={`${styles.collaborate_text}`}>Mitt motto är alltid: &quot;Om det relevant för människor, har man redan kommit en bra bit&quot;. Det och en kombination av en hög användarvänlighets-princip brukar ofta vara en win för alla inblandade.</p>
                     </div>
                     <div className="text-cols">
                         <p className={`${styles.collaborate_text}`}>Förutom de tekniska delarna kan jag också bistå med SEO, Produktdesign, innehållsproduktion och enklare fotografi och varumärkesutveckling.</p>

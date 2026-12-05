@@ -3,37 +3,24 @@
 const path = require('path');
 
 const redirects = require('./redirects');
+const getLastModifiedDate = require('./utils/getLastModifiedDate');
 
-const CompressionPlugin = require('compression-webpack-plugin');
-
-const withPWA = require('next-pwa')({
-  dest: 'public',
-  register: true,
-  disable: process.env.NODE_ENV === 'development',
-  skipWaiting: true,
-  buildExcludes: [/app-build-manifest.json$/], // Exclude problematic files
-});
+// Resolved once at build time; the sitemap runs in a serverless function without git.
+const STATIC_PAGES = ['index', 'om', 'kontakt', 'projekt', 'blogg', 'integritetspolicy', 'cookie-policy', 'cookie-installningar'];
+const staticPagesLastmod = Object.fromEntries(
+  STATIC_PAGES.map((page) => [`pages/${page}.js`, getLastModifiedDate(`pages/${page}.js`)])
+);
 
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.plugins.push(
-        new CompressionPlugin({
-          filename: '[path][base].gz',
-          algorithm: 'gzip',
-          test: /\.(js|css|html|svg)$/,
-          threshold: 8192,
-          minRatio: 0.8,
-        })
-      );
-    }
-    return config;
+  env: {
+    STATIC_PAGES_LASTMOD: JSON.stringify(staticPagesLastmod),
   },
   sassOptions: {
     includePaths: [path.join(__dirname, 'styles')],
-    prependData: `@import "./styles/themes/_variables.scss";`,
+    additionalData: `@import "./styles/themes/_variables.scss";`,
+    // The styles still use @import (removed in Dart Sass 3); silenced until they move to @use.
+    silenceDeprecations: ['import'],
   },
   images: {
     remotePatterns: [
@@ -41,7 +28,9 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'cdn.sanity.io'
       }
-    ]
+    ],
+    // Next 16 only allows qualities listed here; the pages use quality={50}.
+    qualities: [50, 75],
   },
   headers: async () => {
     return [
@@ -61,4 +50,4 @@ const nextConfig = {
   },
 };
 
-module.exports = withPWA(nextConfig);
+module.exports = nextConfig;

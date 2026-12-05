@@ -1,8 +1,8 @@
 import styles from './LatestBlog.module.scss'
-import { Button, Link, Card, CardBody, CardFooter, CardHeader } from '@nextui-org/react';
+import { Button, Link, Card, CardBody, CardFooter, CardHeader } from '@heroui/react';
 
 import Truncate from 'components/utils/TruncateText';
-import { format } from 'date-fns';
+import { formatPublishedAt } from '../../utils/formatDate';
 
 export default function LatestBlog({ blogPosts }) {
     return(
@@ -21,7 +21,7 @@ export default function LatestBlog({ blogPosts }) {
                                         <h3 className="pb-7"><Truncate text={blogPost.title} maxLength={130} lines={3} /></h3>
                                 </CardHeader>
                                 <CardBody className="overflow-visible p-0">
-                                    <p className="listing_blog_datestamp">{format(new Date(blogPost.publishedAt), 'd MMMM yyy')}</p>
+                                    <p className="listing_blog_datestamp">{formatPublishedAt(blogPost.publishedAt)}</p>
                                     <div className="listing_blog_excerpt py-4 h-32">
                                         <Truncate text={blogPost.exerpt} maxLength={130} lines={6} />
                                     </div>
@@ -38,7 +38,7 @@ export default function LatestBlog({ blogPosts }) {
 
                 <div className="flex justify-center">
                     <Link href="/blogg">
-                        <Button className="button_base button_primary btn_internalpx-4 w-full md:w-auto">Se alla blogginlägg</Button>
+                        <Button className="button_base button_primary btn_internal py-2 px-4 w-full md:w-auto">Se alla blogginlägg</Button>
                     </Link>
                 </div>
             </div>

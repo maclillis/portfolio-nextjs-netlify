@@ -8,6 +8,7 @@ export const client = createClient({
   useCdn: true, // `false` if you want to ensure fresh data
   apiVersion: '2023-01-01', // Use a date string in the format YYYY-MM-DD
   token: process.env.SANITY_API_TOKEN, // use the production token
+  perspective: 'published', // a token would otherwise also return draft documents
 });
 
 const builder = imageUrlBuilder(client);

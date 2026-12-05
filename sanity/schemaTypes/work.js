@@ -1,4 +1,4 @@
-export default {
+const work = {
   name: 'work',
   title: 'Work',
   type: 'document',
@@ -86,3 +86,5 @@ export default {
     },
   },
 };
+
+export default work;

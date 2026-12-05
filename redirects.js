@@ -30,11 +30,6 @@ const redirects = [
         permanent: true,
     },
     {
-        source: '/projekt/sl-time-table-dashboard',
-        destination: '/projekt/tunnelbana-tabell-app-i-react-axios',
-        permanent: true,
-    },
-    {
         source: '/projekt/cookie-installningar',
         destination: '/cookie-installningar/',
         permanent: true,
@@ -67,11 +62,6 @@ const redirects = [
     {
         source: '/jobb/raspberry-pi-system-monitor',
         destination: '/projekt/raspberry-pi-system-monitor',
-        permanent: true,
-    },
-    {
-        source: '/jobb/tunnelbana-tabell-app-i-react-axios',
-        destination: '/projekt/tunnelbana-tabell-app-i-react-axios',
         permanent: true,
     },
     {

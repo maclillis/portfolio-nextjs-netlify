@@ -1,4 +1,4 @@
-export default {
+const tag = {
     name: 'tag',
     title: 'Tag',
     type: 'document',
@@ -28,3 +28,5 @@ export default {
       },
     ],
   };
+
+export default tag;

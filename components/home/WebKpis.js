@@ -1,5 +1,5 @@
 import styles from './WebKpis.module.scss'
-import { Button, Link } from '@nextui-org/react';
+import { Button, Link } from '@heroui/react';
 import { CheckCircleIcon } from '@heroicons/react/24/outline'
 export default function WebKpis() {
     return(
