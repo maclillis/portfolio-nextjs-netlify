@@ -82,9 +82,7 @@ export default function CookieSettings() {
                     </div>
                     )}
 
-                    <p>Har du några frågor kan du använda mailadressen nedan eller <Link href="/kontakt"> formuläret på den här sidan</Link></p>
-
-                    <p className="pt-6">E-mail: <Link href="mailto:kontakt@marcusliljehammar.se">kontakt@marcusliljehammar.se</Link></p>
+                    <p>Har du några frågor är du välkommen att höra av dig via <Link href="/kontakt">kontaktformuläret</Link>.</p>
 
                 </section>
             </main>

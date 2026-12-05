@@ -90,7 +90,7 @@ export default function IntegritetsPolicy() {
                         <li>Begära en kopia av dina personuppgifter i ett strukturerat, vanligt förekommande och maskinläsbart format (dataportabilitet).</li>
                     </ol>
 
-                    <p>För att utöva dina rättigheter, vänligen kontakta oss via kontaktinformationen nedan eller <Link href="/kontakt">formuläret på den här sidan</Link>.</p>
+                    <p>För att utöva dina rättigheter, är du välkommen att kontakta mig via <Link href="/kontakt">kontaktformuläret</Link>.</p>
 
                     <h2>8. Lagring av uppgifter</h2>
 
@@ -100,11 +100,9 @@ export default function IntegritetsPolicy() {
 
                     <p>Jag vidtar lämpliga tekniska och organisatoriska åtgärder för att skydda dina personuppgifter mot obehörig åtkomst, förlust, eller förstörelse.</p>
 
-                    <h2>8. Kontaktinformation</h2>
+                    <h2>10. Kontaktinformation</h2>
 
-                    <p>Om du har några frågor om denna integritetspolicy eller min behandling av dina personuppgifter, vänligen kontakta oss:</p>
-
-                    <p className="pt-6">E-mail: <Link href="mailto:kontakt@marcusliljehammar.se">kontakt@marcusliljehammar.se</Link></p>
+                    <p>Om du har några frågor om denna integritetspolicy eller min behandling av dina personuppgifter är du välkommen att kontakta mig via <Link href="/kontakt">kontaktformuläret</Link>.</p>
 
                 </section>
             </main>

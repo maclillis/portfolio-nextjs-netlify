@@ -1,5 +1,3 @@
-import nodemailer from 'nodemailer';
-
 export const config = {
   api: {
     bodyParser: { sizeLimit: '20kb' },
@@ -66,6 +64,28 @@ async function notifySlack(text) {
     });
   } catch (error) {
     console.error('Slack notification failed:', error);
+  }
+}
+
+// Mail goes out through Resend's HTTP API. The API key only has sending access, so it
+// cannot read any inbox if it leaks.
+async function sendMail(payload) {
+  const { RESEND_API_KEY, CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL } = process.env;
+  if (!RESEND_API_KEY || !CONTACT_FROM_EMAIL || !CONTACT_TO_EMAIL) {
+    throw new Error('Mail is not configured (RESEND_API_KEY, CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL)');
+  }
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Resend responded ${response.status}: ${detail.slice(0, 300)}`);
   }
 }
 
@@ -139,24 +159,15 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Valideringen misslyckades. Försök igen.' });
   }
 
-  const transporter = nodemailer.createTransport({
-    host: process.env.EMAIL_SERVER,
-    port: 465,
-    secure: true,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
-
   try {
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: process.env.EMAIL_TO_MAIL,
-      replyTo: email,
-      subject: `Nytt meddelande från ${name}${subject ? ` - ${subject}` : ''}`,
-      text: `${message}\n\nEmail: ${email}\n`,
-      html: `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p><p><strong>Email:</strong> ${escapeHtml(email)}</p>`,
+    await sendMail({
+      // Sent from our own domain (verified in Resend) to a private inbox that never appears on the site.
+      from: process.env.CONTACT_FROM_EMAIL,
+      to: process.env.CONTACT_TO_EMAIL,
+      reply_to: email,
+      subject: `Nytt meddelande från ${name}${subject ? ` - ${subject}` : ''}`.replace(/[\r\n]+/g, ' '),
+      text: `${message}\n\nNamn: ${name}\nE-post: ${email}\n`,
+      html: `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p><p><strong>Namn:</strong> ${escapeHtml(name)}<br><strong>E-post:</strong> ${escapeHtml(email)}</p>`,
     });
   } catch (error) {
     console.error('Sending contact mail failed:', error);

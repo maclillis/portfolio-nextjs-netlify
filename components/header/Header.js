@@ -1,4 +1,4 @@
-import {Navbar, NavbarBrand, NavbarContent, NavbarItem, Link, Tooltip, Badge} from "@heroui/react";
+import {Navbar, NavbarBrand, NavbarContent, NavbarItem, Link} from "@heroui/react";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
@@ -43,27 +43,9 @@ export default function Header() {
       <Navbar isBlurred={false} className={isScrolled ? `${styles.navbar_wrap} ${styles.scrolled_navbar} fixed py-1 md:py-2 ` : `${styles.navbar_wrap} fixed py-1 md:py-2`}>
         <NavbarBrand className="navbar_brand">
         {isScrolled &&
-        <Tooltip 
-        showArrow
-        placement="left"
-        content="Psst. Jag letar uppdrag!"
-        classNames={{
-          base: [
-            // arrow color
-            "before:bg-neutral-400 dark:before:bg-white",
-          ],
-          content: [
-            "py-2 px-4 shadow-xl",
-            "text-black bg-gradient-to-br from-white to-neutral-400 text-xs",
-          ],
-        }}
-      >
           <Link href="/#freelance_work">
-          <Badge showOutline={false} size="sm" isOneChar content="1" color="danger" shape="circle" placement="top-left">
-          <UserAvatar src="/assets/images/marcus.webp" alt="Marcus Liljehammar" />
-          </Badge>
+            <UserAvatar src="/assets/images/marcus.webp" alt="Marcus Liljehammar" />
           </Link>
-          </Tooltip>
           }
         </NavbarBrand>
         <NavbarContent className={`${styles.menu_wrap} gap-4 md:gap-6`}>

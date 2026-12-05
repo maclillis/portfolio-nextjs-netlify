@@ -143,9 +143,7 @@ export default function CookiePolicy() {
 
                     <h2>8. Kontaktinformation</h2>
 
-                    <p>Om du har några frågor om min användning av cookies eller om du vill utöva dina rättigheter enligt GDPR, vänligen kontakta oss:</p>
-
-                    <p className="pt-6">E-mail: <Link href="mailto:kontakt@marcusliljehammar.se">kontakt@marcusliljehammar.se</Link></p>
+                    <p>Om du har några frågor om min användning av cookies eller om du vill utöva dina rättigheter enligt GDPR, är du välkommen att kontakta mig via <Link href="/kontakt">kontaktformuläret</Link>.</p>
 
                 </section>
             </main>
