@@ -1,4 +1,4 @@
-import {Navbar, NavbarBrand, NavbarContent, NavbarItem, Link, Tooltip, Badge} from "@nextui-org/react";
+import {Navbar, NavbarBrand, NavbarContent, NavbarItem, Link, Tooltip, Badge} from "@heroui/react";
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
@@ -33,7 +33,6 @@ export default function Header() {
   const navItems = [
     { label: 'Hem', path: '/' },
     { label: 'Om', path: '/om' },
-    { label: 'Blogg', path: '/blogg' },
     { label: 'Projekt', path: '/projekt' },
     { label: 'Kontakt', path: '/kontakt' },
   ];
@@ -59,9 +58,9 @@ export default function Header() {
           ],
         }}
       >
-          <Link href="/#freelance_work" to="/#freelance_work" smooth="true" duration={1200}>
+          <Link href="/#freelance_work">
           <Badge showOutline={false} size="sm" isOneChar content="1" color="danger" shape="circle" placement="top-left">
-          <UserAvatar src="../../assets/images/marcus.webp" alt="Marcus Liljehammar" />
+          <UserAvatar src="/assets/images/marcus.webp" alt="Marcus Liljehammar" />
           </Badge>
           </Link>
           </Tooltip>

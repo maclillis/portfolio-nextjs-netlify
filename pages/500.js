@@ -2,24 +2,21 @@ import React from "react";
 import Header from '@components/header/Header';
 import Head from 'next/head'
 import Footer from '@components/footer/Footer';
-import {Breadcrumbs, BreadcrumbItem, Link} from "@nextui-org/react";
+import {Breadcrumbs, BreadcrumbItem, Link} from "@heroui/react";
 
 export default function Page500() {
-
-    const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
 
     const structuredData = {
         "@context": "https://schema.org",
         "@type": "WebPage",
-        "name": "500 - Sidan hittades inte",
+        "name": "500 - Serverfel",
         "description": "Ojdå, server-fel. Det verkar som det har skett något form av server-fel."
     };
 
     return(
         <div className="container m-auto h-full">
             <Head>
-                <title>500 - Sidan hittades inte | Marcus Liljehammar - Webbutvecklare & UX/UI Designer</title>
-                <link rel="canonical" href={`${baseURL}/500`} />
+                <title>500 - Serverfel | Marcus Liljehammar - Webbutvecklare & UX/UI Designer</title>
                 <meta name="description" content="Ojdå, server-fel. Det verkar som det har skett något form av server-fel." />
                 <meta name="robots" content="noindex, follow" />
                 <script type="application/ld+json">

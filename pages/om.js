@@ -1,7 +1,7 @@
 import Header from '@components/header/Header';
 import Head from 'next/head'
 import Footer from '@components/footer/Footer';
-import {Button, Breadcrumbs, BreadcrumbItem, Link, Chip} from "@nextui-org/react";
+import {Button, Breadcrumbs, BreadcrumbItem, Link, Chip} from "@heroui/react";
 import useGTMClickHandlers from '../hooks/useGTMClickHandler';
 import { HandRaisedIcon, DevicePhoneMobileIcon,RectangleGroupIcon, MagnifyingGlassIcon, Cog8ToothIcon, ArchiveBoxIcon, ShoppingBagIcon } from '@heroicons/react/24/outline'
 

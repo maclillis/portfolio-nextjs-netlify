@@ -1,7 +1,7 @@
-import {Input, Button, Select, SelectItem, Textarea} from "@nextui-org/react";
+import {Input, Button, Select, SelectItem, Textarea} from "@heroui/react";
 
-import React, { useState, useEffect } from 'react';
-import {Spinner} from "@nextui-org/spinner";
+import React, { useState, useEffect, useRef } from 'react';
+import {Spinner} from "@heroui/react";
 import { HandThumbUpIcon, XCircleIcon } from '@heroicons/react/24/solid';
 
 import useGTMEvent from '../../hooks/useGTMEvent';
@@ -11,19 +11,28 @@ import styles from './ContactModule.module.scss'
 export default function ContactModule() {
   const pushGTMEvent = useGTMEvent();
   const [isFormInteracted, setIsFormInteracted] = useState(false);
-  const [recaptchaLoaded, setRecaptchaLoaded] = useState(false);
   const [isSuccess, setIsSuccess] = useState(null);
 
+  const recaptchaPromise = useRef(null);
+
+  // Loads reCAPTCHA once and resolves when it is ready. Called when any field gets focus
+  // and again on submit, so a visitor who never focused the name field can still send.
   const loadRecaptcha = () => {
-    if (!recaptchaLoaded) {
-      const script = document.createElement('script');
-      script.src = `https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}`;
-      script.async = true;
-      script.onload = () => {
-        setRecaptchaLoaded(true);
-      };
-      document.body.appendChild(script);
+    if (!recaptchaPromise.current) {
+      recaptchaPromise.current = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = `https://www.google.com/recaptcha/api.js?render=${process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY}`;
+        script.async = true;
+        script.onload = () => window.grecaptcha.ready(() => resolve(window.grecaptcha));
+        script.onerror = () => {
+          recaptchaPromise.current = null;
+          reject(new Error('reCAPTCHA failed to load'));
+        };
+        document.body.appendChild(script);
+      });
+      recaptchaPromise.current.catch(() => {});
     }
+    return recaptchaPromise.current;
   };
 
   const [formData, setFormData] = useState({
@@ -51,12 +60,10 @@ export default function ContactModule() {
     setIsSubmitting(true);
     setIsSuccess(null);
 
-    if (!window.grecaptcha) {
-      return;
-    }
     try {
 
-    const recaptchaToken = await window.grecaptcha.execute(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY, { action: 'submit' });
+    const grecaptcha = await loadRecaptcha();
+    const recaptchaToken = await grecaptcha.execute(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY, { action: 'submit' });
 
     const response = await fetch('/api/contact', {
       method: 'POST',
@@ -80,7 +87,7 @@ export default function ContactModule() {
 
       pushGTMEvent('form_submission', {
         form_name: 'contact_form',
-        form_data: formData,
+        form_subject: formData.subject,
       });
     } else {
       setResponseMessage(result.error);
@@ -96,13 +103,13 @@ export default function ContactModule() {
 
 }
 
-//Let Figure out if the form was abondoned if it's been interacted with but leaves the page without filling in name, email, subject or message.
+//The form counts as abandoned if it has been interacted with but the visitor leaves without sending it.
 useEffect(() => {
   const handleBeforeUnload = () => {
-    if (isFormInteracted && !formData.name && !formData.email && !formData.message && !formData.subject) {
+    if (isFormInteracted) {
       pushGTMEvent('form_abandonment', {
         form_name: 'contact_form',
-        form_data: formData,
+        fields_filled: ['name', 'email', 'subject', 'message'].filter((field) => formData[field]).join(','),
       });
     }
   };
@@ -133,12 +140,12 @@ const buttonContent = isSubmitting ? (
 const btnState = isSuccess === true ? 'button_success' : isSuccess === false ? 'button_fail' : '';
     
     return(
-        <form id="contact_form" className={`${styles.contact_form_wrap} grid grid-cols-1 py-5 md:grid-cols-2 md:gap-x-8 w-full`} onSubmit={handleSubmit}>
+        <form id="contact_form" className={`${styles.contact_form_wrap} grid grid-cols-1 py-5 md:grid-cols-2 md:gap-x-8 w-full`} onSubmit={handleSubmit} onFocus={loadRecaptcha}>
             <div className="w-full">
 
-            <input type="text" name="honeypot" value={formData.honeypot} style={{ display: 'none' }} onChange={handleChange} />
+            <input type="text" name="honeypot" value={formData.honeypot} style={{ display: 'none' }} onChange={handleChange} tabIndex={-1} autoComplete="off" aria-hidden="true" />
 
-            <Input onFocus={loadRecaptcha} value={formData.namn} id="name" labelPlaceholder="Namn" type="text" name="name" label="Namn" labelPlacement="inside" variant="bordered" classNames={{label: ["contact_form_label", "group-data-[focus=true]:text-gray-400"], inputWrapper: ["contact_form_bg", "focus-within:!border-white"]}} className="py-2" onChange={handleChange} required />
+            <Input value={formData.name} id="name" type="text" name="name" label="Namn" labelPlacement="inside" variant="bordered" classNames={{label: ["contact_form_label", "group-data-[focus=true]:text-gray-400"], inputWrapper: ["contact_form_bg", "focus-within:!border-white"]}} className="py-2" onChange={handleChange} required />
 
             <Input value={formData.email} id="email" type="email" label="Email" name="email" labelPlacement="inside" variant="bordered" classNames={{label: ["contact_form_label", "group-data-[focus=true]:text-gray-400"], inputWrapper: ["contact_form_bg", "focus-within:!border-white"]}} className="py-2" onChange={handleChange} required />
 
@@ -149,7 +156,7 @@ const btnState = isSuccess === true ? 'button_success' : isSuccess === false ? '
             </Select>
             </div>
             <div className="w-full md:h-full">
-                <Textarea value={formData.meddelande} id="message" type="text" name="message" label="Meddelande" labelPlacement="inside" variant="bordered" classNames={{label: ["contact_form_label", "group-data-[focus=true]:text-gray-400"], inputWrapper: ["contact_form_bg", "focus-within:!border-white", "textarea", "text-base"]}}  className="py-2 h-full text-base" onChange={handleChange} required />
+                <Textarea value={formData.message} id="message" name="message" label="Meddelande" labelPlacement="inside" variant="bordered" classNames={{label: ["contact_form_label", "group-data-[focus=true]:text-gray-400"], inputWrapper: ["contact_form_bg", "focus-within:!border-white", "textarea", "text-base"]}}  className="py-2 h-full text-base" onChange={handleChange} required />
             </div>
 
             <div className="flex pt-5 col-span-1 md:col-start-2 w-full justify-end items-center flex-row-reverse md:flex-row">

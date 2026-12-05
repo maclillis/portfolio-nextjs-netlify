@@ -1,4 +1,4 @@
-export default {
+const work = {
   name: 'work',
   title: 'Work',
   type: 'document',
@@ -54,12 +54,14 @@ export default {
         {
           name: 'github',
           title: 'Github',
-          type: 'string',
+          type: 'url',
+          validation: (Rule) => Rule.uri({ scheme: ['https'] }),
         },
         {
           name: 'figma',
           title: 'Figma',
-          type: 'string',
+          type: 'url',
+          validation: (Rule) => Rule.uri({ scheme: ['https'] }),
         }
       ]
     },
@@ -86,3 +88,5 @@ export default {
     },
   },
 };
+
+export default work;

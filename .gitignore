@@ -32,3 +32,16 @@ yarn-error.log*
 
 # Local Netlify folder
 .netlify
+
+# leftovers from next-pwa (public/sw.js is now a hand-written kill switch)
+/public/sw.js.*
+/public/workbox-*.js
+/public/workbox-*.js.*
+/public/fallback-*.js
+
+# Sanity Studio build output (`sanity build`)
+/dist
+/.sanity
+
+# Sanity dataset exports and backups contain personal data: keep them out of the (public) repo
+/exports

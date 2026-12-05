@@ -1,5 +1,5 @@
 import styles from '../ProjectSpotlight.module.scss'
-import { Card, CardHeader, CardBody, CardFooter, Skeleton} from '@nextui-org/react';
+import { Card, CardHeader, CardBody, CardFooter, Skeleton} from '@heroui/react';
 
 export default function ProjectsLoader() {
 

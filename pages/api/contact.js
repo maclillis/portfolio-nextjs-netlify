@@ -1,83 +1,170 @@
 import nodemailer from 'nodemailer';
-import axios from 'axios';
+
+export const config = {
+  api: {
+    bodyParser: { sizeLimit: '20kb' },
+  },
+};
+
+const SITE_HOST = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_BASE_URL).hostname;
+  } catch {
+    return null;
+  }
+})();
+
+// reCAPTCHA reports the hostname the token was issued on; only accept our own.
+const ALLOWED_HOSTNAMES = new Set([SITE_HOST, 'localhost'].filter(Boolean));
+
+const escapeHtml = (value = '') =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+// Visitor text going to Slack: neutralise mentions (<!channel>, <@user>), link markup and
+// @here/@channel, and cap the length.
+const slackSafe = (value = '', max = 3000) =>
+  String(value)
+    .slice(0, max)
+    .replace(/[<>]/g, '')
+    .replace(/@(channel|here|everyone)/gi, '$1');
+
+// Best-effort, per-instance rate limit. Serverless instances are short-lived, so this only
+// slows down bursts; a Netlify rate limiting rule on /api/* is the real limit.
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS = 5;
+const hits = new Map();
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter((time) => now - time < WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear();
+  return recent.length > MAX_REQUESTS;
+}
+
+const clientIp = (req) =>
+  req.headers['x-nf-client-connection-ip'] ||
+  String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+  req.socket?.remoteAddress ||
+  'unknown';
+
+// Slack notifications are best effort: a failing webhook must never stop the mail or crash the handler.
+async function notifySlack(text) {
+  const url = process.env.SLACK_WEBHOOK_URL;
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+  } catch (error) {
+    console.error('Slack notification failed:', error);
+  }
+}
 
 export default async function handler(req, res) {
-  if (req.method === 'POST') {
-    const { name, email, message, subject, honeypot, recaptchaToken } = req.body;
-    
-    //If honeypot-field is filled, stop the submit.
-    if (honeypot) {
-      return res.status(400).json({ error: 'Spam upptäckt, meddelandet har inte skickats.' });
-    }
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', ['POST']);
+    return res.status(405).json({ error: 'Method Not Allowed' });
+  }
 
-    // Verify reCAPTCHA
-    const recaptchaSecret = process.env.RECAPTCHA_SECRET_KEY;
-    const recaptchaResponse = await fetch(`https://www.google.com/recaptcha/api/siteverify`, {
+  // Browsers always send Origin on a cross-origin or same-origin POST from fetch().
+  const origin = req.headers.origin;
+  if (origin) {
+    let originHost = null;
+    try {
+      originHost = new URL(origin).hostname;
+    } catch {
+      // fall through
+    }
+    if (!ALLOWED_HOSTNAMES.has(originHost)) {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
+  }
+
+  if (isRateLimited(clientIp(req))) {
+    res.setHeader('Retry-After', String(WINDOW_MS / 1000));
+    return res.status(429).json({ error: 'För många försök. Vänta en stund och försök igen.' });
+  }
+
+  const { name, email, message, subject, honeypot, recaptchaToken } = req.body || {};
+
+  //If honeypot-field is filled, stop the submit.
+  if (honeypot) {
+    return res.status(400).json({ error: 'Spam upptäckt, meddelandet har inte skickats.' });
+  }
+
+  const isText = (value, max) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+  if (!isText(name, 200) || !isText(email, 320) || !isText(message, 10000) || (subject && !isText(subject, 200))) {
+    return res.status(400).json({ error: 'Fyll i namn, e-post och meddelande.' });
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return res.status(400).json({ error: 'E-postadressen ser inte ut att stämma.' });
+  }
+
+  // Verify reCAPTCHA
+  let recaptchaResult = {};
+  try {
+    const recaptchaResponse = await fetch('https://www.google.com/recaptcha/api/siteverify', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
       },
-      body: `secret=${recaptchaSecret}&response=${recaptchaToken}`,
+      body: new URLSearchParams({
+        secret: process.env.RECAPTCHA_SECRET_KEY || '',
+        response: typeof recaptchaToken === 'string' ? recaptchaToken : '',
+      }),
     });
-
-    const recaptchaResult = await recaptchaResponse.json();
-
-    if (!recaptchaResult.success || recaptchaResult.score < 0.5) {
-      
-      const slackMessage = {
-          text: `:x: *reCAPTCHa-validation failed* :rotating_light:\n\n\n*Namn:* ${name}\n*Email:* ${email}\n*Meddelande:*\n\n${message}`
-      };
-
-      await fetch(process.env.SLACK_WEBHOOK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(slackMessage),
-      });
-
-      return res.status(400).json({ error: 'Valideringen misslyckades. Försök igen.' });
-    }
-
-    const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_SERVER,
-      port: 465,
-      secure: true,
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
-    try {
-      const mailOptions = {
-        from: process.env.EMAIL_USER,
-        to: process.env.EMAIL_TO_MAIL,
-        subject: `Nytt meddelande från ${name} - ${subject}`,
-        text: `${message}
-              Email: ${email} 
-              `,
-        html: `<p>${message.replace(/\n/g, '<br>')}</p><p><strong> Email:</strong> ${email}</p>`,
-      };
-  
-      //Let's send a notification to Slack
-      const slackWebhookUrl = process.env.SLACK_WEBHOOK_URL;
-      await axios.post(slackWebhookUrl, {
-          text: `:bell: *Ping! New message is incoming* :memo:`
-      });
-
-      await transporter.sendMail(mailOptions);
-      res.status(200).json({ success: true });
-    } catch (error) {
-      
-      // Send Slack error notification
-      const slackWebhookUrl = process.env.SLACK_WEBHOOK_URL;
-      await axios.post(slackWebhookUrl, {
-          text: `:x: *Message was not sent!* :warning:\n\n*Error:* ${error.message}\n\n*Namn:* ${name}\n*Email:* ${email}\n*Meddelande:*\n\n${message}`
-      });
-      res.status(500).json({ error: 'Failed to submit the form. Please try again later.' });
-    }
-  } else {
-    res.setHeader('Allow', ['POST']);
-    res.status(405).json({ error: 'Method Not Allowed' });
+    recaptchaResult = await recaptchaResponse.json();
+  } catch (error) {
+    console.error('reCAPTCHA verification failed:', error);
   }
+
+  const recaptchaOk =
+    recaptchaResult.success === true &&
+    recaptchaResult.score >= 0.5 &&
+    recaptchaResult.action === 'submit' &&
+    ALLOWED_HOSTNAMES.has(recaptchaResult.hostname);
+
+  if (!recaptchaOk) {
+    // Deliberately no visitor text here: this branch is reachable without passing the captcha.
+    await notifySlack(`:x: *reCAPTCHA-validation failed* (score: ${Number(recaptchaResult.score) || 0}, action: ${slackSafe(recaptchaResult.action || '-', 40)}, host: ${slackSafe(recaptchaResult.hostname || '-', 100)})`);
+    return res.status(400).json({ error: 'Valideringen misslyckades. Försök igen.' });
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.EMAIL_SERVER,
+    port: 465,
+    secure: true,
+    auth: {
+      user: process.env.EMAIL_USER,
+      pass: process.env.EMAIL_PASS,
+    },
+  });
+
+  try {
+    await transporter.sendMail({
+      from: process.env.EMAIL_USER,
+      to: process.env.EMAIL_TO_MAIL,
+      replyTo: email,
+      subject: `Nytt meddelande från ${name}${subject ? ` - ${subject}` : ''}`,
+      text: `${message}\n\nEmail: ${email}\n`,
+      html: `<p>${escapeHtml(message).replace(/\n/g, '<br>')}</p><p><strong>Email:</strong> ${escapeHtml(email)}</p>`,
+    });
+  } catch (error) {
+    console.error('Sending contact mail failed:', error);
+    await notifySlack(`:x: *Message was not sent!* :warning:\n\n*Error:* ${slackSafe(error.message, 500)}\n\n*Namn:* ${slackSafe(name, 200)}\n*Email:* ${slackSafe(email, 320)}\n*Meddelande:*\n\n${slackSafe(message)}`);
+    return res.status(500).json({ error: 'Det gick inte att skicka meddelandet. Försök igen senare.' });
+  }
+
+  //Let's send a notification to Slack
+  await notifySlack(':bell: *Ping! New message is incoming* :memo:');
+  return res.status(200).json({ success: true });
 }

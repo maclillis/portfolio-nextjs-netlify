@@ -1,26 +1,17 @@
-import { NextUIProvider, Link } from '@nextui-org/react';
-import { useEffect, useState } from 'react';
+import { HeroUIProvider, Link } from '@heroui/react';
 import { useGoogleTagManager } from '../hooks/useGoogleTagManager';
 import CookieConsent from "react-cookie-consent";
-import { setCookieConsent, getCookieConsent } from '../hooks/cookieConsent';
-import UserActivityMonitor from '../utils/UserActivityMonitor'
+import { setCookieConsent } from '../hooks/cookieConsent';
 
 import Head from 'next/head';
 import '@styles/globals.scss';
 
 function Application({ Component, pageProps }) {
 
-const [userHasConsented, setUserHasConsented] = useState(false);
-
-useEffect(() => {
-  setUserHasConsented(getCookieConsent());
-}, []);
-
 const { loadGoogleTagManager } = useGoogleTagManager();
 
   const handleAcceptCookies = () => {
     setCookieConsent(true);
-    setUserHasConsented(true);
 
     //Loads GTM from Hook.
     loadGoogleTagManager();
@@ -28,11 +19,10 @@ const { loadGoogleTagManager } = useGoogleTagManager();
 
   const handleDeclineCookies = () => {
     setCookieConsent(false);
-    setUserHasConsented(false);
   };
 
   return (
-  <NextUIProvider>
+  <HeroUIProvider>
     <Head>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     </Head>
@@ -41,6 +31,8 @@ const { loadGoogleTagManager } = useGoogleTagManager();
         buttonText="Godkänn"
         declineButtonText="Avböj"
         enableDeclineButton
+        ariaAcceptLabel="Godkänn cookies"
+        ariaDeclineLabel="Avböj cookies"
         disableStyles={true}
         location={"none"}
         buttonClasses="button_base button_primary consent_button_yes"
@@ -71,22 +63,8 @@ const { loadGoogleTagManager } = useGoogleTagManager();
           <p className="consent_text px-0 lg:px-6 pb-2 md:pb-4 lg:pb-6">Den här webbplatsen använder sig av kakor (cookies) för att samla in information om hur webbplatsen används och förbättra användar-upplevelsen. För mer information, <Link href="/integritetspolicy">läs min Integritetspolicy</Link> och <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Googles Integritetspolicy</a>.</p>
       </CookieConsent>
 
-      {/* Insert the GTM <noscript> fallback for users without JavaScript */}
-      {userHasConsented && process.env.NODE_ENV === 'production' && (
-        <>
-        <UserActivityMonitor />
-        <noscript>
-          <iframe
-            src={`https://www.googletagmanager.com/ns.html?id=GTM-KBM4GQT9`} // Replace with your GTM ID
-            height="0"
-            width="0"
-            style={{ display: 'none', visibility: 'hidden' }}
-          ></iframe>
-        </noscript>
-        </>
-      )}
       <Component {...pageProps} />
-  </NextUIProvider>
+  </HeroUIProvider>
   );
 }
 

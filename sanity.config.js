@@ -14,8 +14,9 @@ export default defineConfig({
   name: 'default',
   title: 'Portfolio',
   
-  projectId: process.env.SANITY_STUDIO_PROJECT_ID, // Ensure these are set correctly
-  dataset: process.env.SANITY_STUDIO_DATASET, // Ensure these are set correctly
+  // SANITY_STUDIO_* is inlined by the Sanity CLI, NEXT_PUBLIC_* by Next.js (embedded studio at /studio).
+  projectId: process.env.SANITY_STUDIO_PROJECT_ID || process.env.NEXT_PUBLIC_SANITY_PROJECT_ID,
+  dataset: process.env.SANITY_STUDIO_DATASET || process.env.NEXT_PUBLIC_SANITY_DATASET,
 
   plugins: [structureTool(), visionTool()],
 

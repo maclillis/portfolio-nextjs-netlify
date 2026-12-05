@@ -1,84 +1,40 @@
+// All redirects use an explicit 301 (Next.js' `permanent: true` sends 308).
+// Every rule points straight at its final URL, so there are no redirect chains.
+// Order matters: the first matching rule wins, so specific rules go before the catch-alls.
+
+const moved = (source, destination) => ({ source, destination, statusCode: 301 });
+
+// The blog was removed in December 2026. Two posts covered topics that now live as sections
+// on the start page ("Min verktygslåda", "Hur lyckas man med sin webb?"), and the rest of the
+// blog (/blogg, every post and every tag page under /blogg/taggar) goes there as well.
+const BLOG_POSTS = [
+    'hur-lyckas-man-med-sin-webb',
+    'min-digitala-verktygslada',
+    'varfoer-startsidan-pa-din-webb-rent-affaersmaessigt-inte-betyder-ett-skvatt',
+    'nej-hemsidan-ar-inte-dod',
+    'att-anvaenda-sidbyggare-eller-inte-anvaenda-sidbyggare',
+    'ai-min-mindre-begavade-super-kompetenta-kompis-och-kollega',
+];
+
 const redirects = [
-    {
-        source: '/jobb',
-        destination: '/projekt',
-        permanent: true,
-    },
-    {
-        source: '/blog/hur-lyckas-man-med-sin-webb',
-        destination: '/blogg/hur-lyckas-man-med-sin-webb',
-        permanent: true,
-    },
-    {
-        source: '/blog/ai-min-mindre-begavade-super-kompetenta-kompis-och-kollega',
-        destination: '/blogg/ai-min-mindre-begavade-super-kompetenta-kompis-och-kollega',
-        permanent: true,
-    },
-    {
-        source: '/blog/min-digitala-verktygslada',
-        destination: '/blogg/min-digitala-verktygslada',
-        permanent: true,
-    },
-    {
-        source: '/jobb/portfolio-webb-i-react-och-next-js',
-        destination: '/projekt/portfolio-webb-i-react-och-next-js',
-        permanent: true,
-    },
-    {
-        source: '/projekt/sl-time-table-dashboard',
-        destination: '/projekt/tunnelbana-tabell-app-i-react-axios',
-        permanent: true,
-    },
-    {
-        source: '/projekt/sl-time-table-dashboard',
-        destination: '/projekt/tunnelbana-tabell-app-i-react-axios',
-        permanent: true,
-    },
-    {
-        source: '/projekt/cookie-installningar',
-        destination: '/cookie-installningar/',
-        permanent: true,
-    },
-    {
-        source: '/cookie-policy/',
-        destination: '/cookie-installningar/',
-        permanent: true,
-    },
-    {
-        source: '/blogg/cookie-policy/',
-        destination: '/cookie-installningar/',
-        permanent: true,
-    },
-    {
-        source: '/blogg/taggar/cookie-installningar',
-        destination: '/cookie-installningar/',
-        permanent: true,
-    },
-    {
-        source: '/blogg/cookie-installningar',
-        destination: '/cookie-installningar/',
-        permanent: true,
-    },
-    {
-        source: '/blog/att-anvaenda-sidbyggare-eller-inte-anvaenda-sidbyggare',
-        destination: '/blogg/att-anvaenda-sidbyggare-eller-inte-anvaenda-sidbyggare',
-        permanent: true,
-    },
-    {
-        source: '/jobb/raspberry-pi-system-monitor',
-        destination: '/projekt/raspberry-pi-system-monitor',
-        permanent: true,
-    },
-    {
-        source: '/jobb/tunnelbana-tabell-app-i-react-axios',
-        destination: '/projekt/tunnelbana-tabell-app-i-react-axios',
-        permanent: true,
-    },
-    {
-        source: '/jobb/tunnelbana-tabell-app-i-react-axios',
-        destination: '/projekt/tunnelbana-tabell-app-i-react-axios',
-        permanent: true,
-    },
-  ];
-  
-  module.exports = redirects;
+    // Old /jobb section
+    moved('/jobb', '/projekt'),
+    moved('/jobb/portfolio-webb-i-react-och-next-js', '/projekt/portfolio-webb-i-react-och-next-js'),
+    moved('/jobb/raspberry-pi-system-monitor', '/projekt/raspberry-pi-system-monitor'),
+    moved('/jobb/tunnelbana-tabell-app-i-react-axios', '/projekt/tunnelbana-tabell-app-i-react-axios'),
+    moved('/projekt/sl-time-table-dashboard', '/projekt/tunnelbana-tabell-app-i-react-axios'),
+
+    // Cookie pages that were linked under the wrong path
+    moved('/projekt/cookie-installningar', '/cookie-installningar'),
+    moved('/blogg/cookie-policy', '/cookie-installningar'),
+    moved('/blogg/cookie-installningar', '/cookie-installningar'),
+    moved('/blogg/taggar/cookie-installningar', '/cookie-installningar'),
+
+    // Removed blog: each known post explicitly, then everything else under /blogg and the old /blog
+    ...BLOG_POSTS.map((slug) => moved(`/blogg/${slug}`, '/')),
+    ...BLOG_POSTS.map((slug) => moved(`/blog/${slug}`, '/')),
+    moved('/blogg/:path*', '/'),
+    moved('/blog/:path*', '/'),
+];
+
+module.exports = redirects;

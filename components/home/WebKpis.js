@@ -1,5 +1,4 @@
 import styles from './WebKpis.module.scss'
-import { Button, Link } from '@nextui-org/react';
 import { CheckCircleIcon } from '@heroicons/react/24/outline'
 export default function WebKpis() {
     return(
@@ -27,11 +26,8 @@ export default function WebKpis() {
 
                 </div>
 
-                <div id="freelance_work" className="pt-5 flex justify-center">
-                    <Link href="/blogg/hur-lyckas-man-med-sin-webb">
-                        <Button className="button_base button_primary btn_internal py-2 px-4 w-full md:w-auto">Läs hela min pitch</Button>
-                    </Link>
-                </div>
+                {/* Scroll target for the "mindre sidoprojekt" links in the hero and header */}
+                <div id="freelance_work" />
             </div>
         </section>
     )

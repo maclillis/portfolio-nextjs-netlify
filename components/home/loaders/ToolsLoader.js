@@ -1,5 +1,5 @@
 
-import { Skeleton } from "@nextui-org/react";
+import { Skeleton } from "@heroui/react";
 import styles from '../Tools.module.scss'
 
 const CollaborateLoader = () => {

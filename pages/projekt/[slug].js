@@ -2,13 +2,13 @@ import Header from '@components/header/Header';
 import Head from 'next/head'
 import Footer from '@components/footer/Footer';
 import Image from 'next/image';
-import {Breadcrumbs, BreadcrumbItem, Link} from "@nextui-org/react";
+import {Breadcrumbs, BreadcrumbItem, Link} from "@heroui/react";
 import { fetchSanity } from '../../utils/fetchSanity';
-import { format } from 'date-fns';
 import { PortableText } from '@portabletext/react';
 
 import useGTMClickHandlers from '../../hooks/useGTMClickHandler';
 
+import { safeUrl } from '../../utils/safeUrl';
 import styles from './[slug].module.scss';
 
 export async function getServerSideProps({ params }) {
@@ -19,6 +19,7 @@ export async function getServerSideProps({ params }) {
       body,
       tools,
       publishedAt,
+      "modifiedAt": coalesce(modifiedAt, _updatedAt),
       excerpt,
       links {
       github,
@@ -40,6 +41,11 @@ export async function getServerSideProps({ params }) {
 
     const { slug } = params;
     const workPost = await fetchSanity(workQuery, { slug });
+
+    // Unknown slug: show the 404 page instead of crashing with a 500.
+    if (!workPost) {
+      return { notFound: true };
+    }
   
     return {
       props: {
@@ -59,7 +65,7 @@ export default function WorkSingle({workPost}) {
         "@context": "https://schema.org",
         "@type": "CreativeWork",
         "headline": workPost.title,
-        "image": workPost.featured.asset.url,
+        "image": workPost.featured?.asset?.url,
         "author": {
           "@type": "Person",
           "name": "Marcus Liljehammar",
@@ -84,7 +90,7 @@ export default function WorkSingle({workPost}) {
             <meta property="og:type" content="article" />
             <meta property="og:title" content={workPost.title} />
             <meta property="og:description" content={workPost.excerpt} />
-            <meta property="og:image" content={workPost.featured.asset.url} />
+            {workPost.featured?.asset?.url && <meta property="og:image" content={workPost.featured.asset.url} />}
             <meta property="og:url" content={`${baseURL}/projekt/${workPost.slug.current}`} />
             <meta property="article:author" content="Marcus Liljehammar" />
             <meta property="article:published_time" content={workPost.publishedAt} />
@@ -131,11 +137,11 @@ export default function WorkSingle({workPost}) {
                     <PortableText value={workPost.body}  />
                 </div>
 
-                { workPost.links.github &&
-                    <Link onClick={handlers.github_button} href={workPost.links.github} className="link_github pt-4 px-0 w-full">Gå till repot på Github</Link>
+                { safeUrl(workPost.links?.github) &&
+                    <Link onClick={handlers.github_button} href={safeUrl(workPost.links.github)} className="link_github pt-4 px-0 w-full">Gå till repot på Github</Link>
                 }
-                { workPost.links.figma &&
-                    <Link onClick={handlers.figma_button} href={workPost.links.figma} className="link_figma pt-2 px-0 w-full text-base">Se designen i Figma</Link>
+                { safeUrl(workPost.links?.figma) &&
+                    <Link onClick={handlers.figma_button} href={safeUrl(workPost.links.figma)} className="link_figma pt-2 px-0 w-full text-base">Se designen i Figma</Link>
                 }
             </section>
         </main>

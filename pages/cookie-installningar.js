@@ -2,10 +2,9 @@ import React from "react";
 import Header from '@components/header/Header';
 import Head from 'next/head'
 import Footer from '@components/footer/Footer';
-import { useEffect, useState } from 'react';
-import {Breadcrumbs, BreadcrumbItem, Link, Button} from "@nextui-org/react";
+import {Breadcrumbs, BreadcrumbItem, Link, Button} from "@heroui/react";
 import { useGoogleTagManager } from '../hooks/useGoogleTagManager';
-import { setCookieConsent, getCookieConsent } from '../hooks/cookieConsent';
+import { setCookieConsent, useCookieConsent } from '../hooks/cookieConsent';
 
 import styles from './cookie-installningar.module.scss';
 
@@ -15,21 +14,15 @@ export default function CookieSettings() {
 
     const { loadGoogleTagManager } = useGoogleTagManager();
 
-    const [userHasConsented, setUserHasConsented] = useState(false);
-
-    useEffect(() => {
-      setUserHasConsented(getCookieConsent());
-    }, []);
+    const userHasConsented = useCookieConsent();
 
     const handleAcceptCookies = () => {
         setCookieConsent(true);
-        setUserHasConsented(true);
         loadGoogleTagManager(); // Load GTM after user consent
     };
 
     const handleDeclineCookies = () => {
         setCookieConsent(false);
-        setUserHasConsented(false);
 
         const gtmScript = document.querySelector(`script[src^="https://www.googletagmanager.com/gtm.js"]`);
         if (gtmScript) {

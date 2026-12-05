@@ -2,7 +2,7 @@ import React from "react";
 import Header from '@components/header/Header';
 import Head from 'next/head'
 import Footer from '@components/footer/Footer';
-import {Breadcrumbs, BreadcrumbItem, Link, Table, TableHeader, TableBody, TableColumn, TableRow, TableCell, Code} from "@nextui-org/react";
+import {Breadcrumbs, BreadcrumbItem, Link, Table, TableHeader, TableBody, TableColumn, TableRow, TableCell, Code} from "@heroui/react";
 import styles from './cookie-policy.module.scss';
 
 export default function CookiePolicy() {
