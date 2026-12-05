@@ -11,13 +11,14 @@ const staticPagesLastmod = Object.fromEntries(
   STATIC_PAGES.map((page) => [`pages/${page}.js`, getLastModifiedDate(`pages/${page}.js`)])
 );
 
-// Report-only for now: violations show up in the browser console without breaking
-// anything. Once GTM/Hotjar have been checked against it, switch the key to
-// Content-Security-Policy to enforce it.
+// Enforced. Checked live in report-only mode on every page, with and without cookie consent
+// (GTM, GA4, Hotjar, reCAPTCHA): no violations. A new GTM tag that loads from another
+// domain must be added here, or the browser will block it.
 const contentSecurityPolicy = [
   "default-src 'self'",
   // GTM custom HTML tags and Next.js need inline scripts until we move to nonces.
-  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.hotjar.com",
+  // 'unsafe-eval' only in `next dev`, which needs it for hot reloading and error overlays.
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/ https://*.hotjar.com`,
   "style-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "img-src 'self' data: blob: https://cdn.sanity.io https://www.googletagmanager.com https://*.google-analytics.com https://*.hotjar.com",
   "font-src 'self' data: https://*.hotjar.com",
@@ -65,7 +66,7 @@ const nextConfig = {
         source: '/(.*)',
         headers: [
           ...securityHeaders,
-          { key: 'Content-Security-Policy-Report-Only', value: contentSecurityPolicy },
+          { key: 'Content-Security-Policy', value: contentSecurityPolicy },
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
         ],
       },
